@@ -1,0 +1,134 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function organizerEmails() {
+      return __ORGANIZER_EMAILS_ARRAY__;
+    }
+
+    function isOrganizer() {
+      return isSignedIn()
+        && request.auth.token.email.lower() in organizerEmails();
+    }
+
+    function validNewRegistration(userId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'uid',
+          'name',
+          'rollNumber',
+          'rollNumberNormalized',
+          'branch',
+          'year',
+          'email',
+          'passId',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'name',
+          'rollNumber',
+          'rollNumberNormalized',
+          'branch',
+          'year',
+          'email',
+          'passId',
+          'photoURL',
+          'status',
+          'createdAt'
+        ])
+        && data.uid == userId
+        && data.email is string
+        && data.email.lower() == request.auth.token.email.lower()
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && data.rollNumber is string
+        && data.rollNumber.size() >= 2
+        && data.rollNumber.size() <= 32
+        && data.rollNumberNormalized is string
+        && data.rollNumberNormalized.matches('^[A-Z0-9_-]{2,32}$')
+        && data.branch is string
+        && data.branch.size() >= 2
+        && data.branch.size() <= 80
+        && data.year is string
+        && data.year.size() >= 1
+        && data.year.size() <= 30
+        && data.passId is string
+        && data.passId.size() >= 4
+        && data.passId.size() <= 32
+        && (!('photoURL' in data) || data.photoURL == null || data.photoURL is string)
+        && data.status == 'Registered'
+        && data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/rollIndex/$(data.rollNumberNormalized));
+    }
+
+    function validOrganizerCheckInUpdate() {
+      let data = request.resource.data;
+      return data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'approvedAt',
+          'approvedBy',
+          'checkedInAt',
+          'checkedInBy'
+        ])
+        && (
+          (
+            data.status == 'Approved'
+            && data.approvedAt == request.time
+            && data.approvedBy == request.auth.token.email.lower()
+          )
+          ||
+          (
+            data.status == 'Approved'
+            && data.checkedInAt == null
+            && data.checkedInBy == null
+          )
+          ||
+          (
+            data.status == 'Registered'
+            && data.approvedAt == null
+            && data.approvedBy == null
+            && data.checkedInAt == null
+            && data.checkedInBy == null
+          )
+          ||
+          (
+            data.status == 'Checked In'
+            && data.checkedInAt == request.time
+            && data.checkedInBy == request.auth.token.email.lower()
+          )
+        );
+    }
+
+    match /registrations/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isOrganizer());
+      allow list: if isOrganizer();
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && validNewRegistration(userId);
+      allow update: if isOrganizer() && validOrganizerCheckInUpdate();
+      allow delete: if false;
+    }
+
+    match /rollIndex/{normalizedRoll} {
+      allow get: if isSignedIn();
+      allow list: if isOrganizer();
+      allow create: if isSignedIn()
+        && normalizedRoll.matches('^[A-Z0-9_-]{2,32}$')
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/registrations/$(request.auth.uid));
+      allow update, delete: if false;
+    }
+  }
+}
+
