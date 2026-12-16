@@ -8,7 +8,7 @@ A single-page **React + TypeScript + Tailwind CSS** web application powered by *
    - Students and organizers authenticate using Google Sign-In.
    - Verified email is locked to each registration to prevent spoofing.
 2. **One-Time Student Registration & Live Digital Event Pass (`Cloud Firestore`)**
-   - Atomic Firestore transaction enforces **one registration per Google account** AND **unique Roll Number** (`rollIndex`).
+   - Atomic Firestore transaction enforces **one registration per Google account** (Name, Roll Number, Branch, Year, Institution/Organization, and verified Email).
    - **Firestore Offline Persistence (`persistentLocalCache`)** caches passes locally in IndexedDB so passes remain viewable even in poor venue network conditions.
    - Returning students see their **Digital Event Pass** with scannable **QR code**, live status (`Registered` → `Approved` → `Checked In`), **Download Pass (PNG)**, and **Print / Save PDF**.
 3. **Organizer Approval & QR Check-In Dashboard**
@@ -21,7 +21,7 @@ A single-page **React + TypeScript + Tailwind CSS** web application powered by *
      - `announcement_banner` (String, default `""`): show a live dismissible announcement bar across the portal.
      - `max_capacity` (Number, default `0`): display seat capacity (`total / maxCapacity`) on the Organizer Dashboard.
    - **Analytics & Performance Monitoring**: automatically initializes when `VITE_FIREBASE_MEASUREMENT_ID` is set and logs `login`, `registration_submitted`, `pass_downloaded`, `organizer_approved`, and `qr_checked_in`.
-   - **App Check (`reCAPTCHA v3`)**: automatically activates when `VITE_RECAPTCHA_SITE_KEY` is set in `.env`.
+   - **App Check (`Google Cloud Fraud Defense / reCAPTCHA Enterprise`)**: automatically activates with `ReCaptchaEnterpriseProvider` when `VITE_RECAPTCHA_SITE_KEY` is set in `.env`.
 
 ---
 

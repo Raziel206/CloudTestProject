@@ -57,7 +57,7 @@ export function isOrganizerEmail(
 export const eventInfo: EventInfo = {
   name: (env.VITE_EVENT_NAME ?? '').trim(),
   clubName: (env.VITE_CLUB_NAME ?? '').trim() || 'GDG on Campus MSIT',
-  date: (env.VITE_EVENT_DATE ?? '').trim() || 'December 19, 2026 · 10:00 AM IST',
+  date: (env.VITE_EVENT_DATE ?? '').trim() || 'January 23, 2027 · 10:00 AM IST',
   venue: (env.VITE_EVENT_VENUE ?? '').trim() || 'Main Auditorium, Campus Tech Block',
   passPrefix:
     (env.VITE_PASS_PREFIX ?? '')
