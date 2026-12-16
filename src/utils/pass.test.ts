@@ -20,6 +20,7 @@ function makeRecord(overrides: Partial<RegistrationRecord> = {}): RegistrationRe
     rollNumberNormalized: '23CS10045',
     branch: 'Computer Science & Engineering (CSE)',
     year: '2nd Year',
+    institution: 'MSIT',
     email: 'aarav@campus.edu',
     passId: 'GDGC-AB12CD',
     photoURL: null,
@@ -45,17 +46,20 @@ describe('normalizeRollNumber & validation', () => {
       rollNumber: '!',
       branch: '',
       year: '',
+      institution: '',
     });
     expect(invalid.name).toBeDefined();
     expect(invalid.rollNumber).toBeDefined();
     expect(invalid.branch).toBeDefined();
     expect(invalid.year).toBeDefined();
+    expect(invalid.institution).toBeDefined();
 
     const valid = validateRegistrationInput({
       name: 'Diya Patel',
       rollNumber: '24ECE019',
       branch: 'ECE',
       year: '1st Year',
+      institution: 'MSIT',
     });
     expect(valid).toEqual({});
   });

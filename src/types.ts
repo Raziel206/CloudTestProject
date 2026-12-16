@@ -7,6 +7,7 @@ export interface RegistrationRecord {
   rollNumberNormalized: string;
   branch: string;
   year: string;
+  institution: string;
   email: string;
   passId: string;
   photoURL: string | null;
@@ -23,6 +24,7 @@ export interface RegistrationInput {
   rollNumber: string;
   branch: string;
   year: string;
+  institution: string;
 }
 
 export interface QrPassPayload {

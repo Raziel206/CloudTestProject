@@ -84,8 +84,8 @@ export function SignInView({ onSignIn, isLoading, errorMessage }: Props) {
             2. Register Once
           </h2>
           <p className="text-sm text-[#5f6368]">
-            Submit your Name, Roll Number, Branch, and Year once. Duplicate accounts and duplicate
-            roll numbers are blocked automatically.
+            Submit your Name, Roll Number, Branch, and Year once. Each Google account can register
+            only once.
           </p>
         </article>
 

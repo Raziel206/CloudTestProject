@@ -83,7 +83,8 @@ export function OrganizerDashboard({
         item.rollNumberNormalized.toLowerCase().includes(q) ||
         item.email.toLowerCase().includes(q) ||
         item.passId.toLowerCase().includes(q) ||
-        item.branch.toLowerCase().includes(q)
+        item.branch.toLowerCase().includes(q) ||
+        item.institution.toLowerCase().includes(q)
       );
     });
   }, [registrations, query, statusFilter, branchFilter]);
@@ -424,6 +425,11 @@ export function OrganizerDashboard({
                             <div>
                               <div className="font-semibold text-[#202124]">{person.name}</div>
                               <div className="text-[0.78rem] text-[#5f6368]">{person.email}</div>
+                              {person.institution && (
+                                <div className="text-[0.74rem] text-[#5f6368]">
+                                  {person.institution}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>

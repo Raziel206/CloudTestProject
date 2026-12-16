@@ -26,6 +26,7 @@ service cloud.firestore {
           'rollNumberNormalized',
           'branch',
           'year',
+          'institution',
           'email',
           'passId',
           'status',
@@ -38,6 +39,7 @@ service cloud.firestore {
           'rollNumberNormalized',
           'branch',
           'year',
+          'institution',
           'email',
           'passId',
           'photoURL',
@@ -61,13 +63,15 @@ service cloud.firestore {
         && data.year is string
         && data.year.size() >= 1
         && data.year.size() <= 30
+        && data.institution is string
+        && data.institution.size() >= 2
+        && data.institution.size() <= 100
         && data.passId is string
         && data.passId.size() >= 4
         && data.passId.size() <= 32
         && (!('photoURL' in data) || data.photoURL == null || data.photoURL is string)
         && data.status == 'Registered'
-        && data.createdAt == request.time
-        && existsAfter(/databases/$(database)/documents/rollIndex/$(data.rollNumberNormalized));
+        && data.createdAt == request.time;
     }
 
     function validOrganizerCheckInUpdate() {

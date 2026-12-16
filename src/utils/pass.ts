@@ -37,6 +37,9 @@ export function validateRegistrationInput(
   if (input.year.trim().length < 1 || input.year.trim().length > 30) {
     errors.year = 'Select your academic year or program.';
   }
+  if (input.institution.trim().length < 2 || input.institution.trim().length > 100) {
+    errors.institution = 'Enter your institution or organization (2 to 100 characters).';
+  }
 
   return errors;
 }
@@ -177,6 +180,7 @@ export function buildAttendanceCsv(registrations: RegistrationRecord[]): string 
     'Roll Number',
     'Branch',
     'Year',
+    'Institution',
     'Email',
     'Status',
     'Registered At',
@@ -191,6 +195,7 @@ export function buildAttendanceCsv(registrations: RegistrationRecord[]): string 
       r.rollNumber,
       r.branch,
       r.year,
+      r.institution,
       r.email,
       r.status,
       r.createdAt ? r.createdAt.toISOString() : '',

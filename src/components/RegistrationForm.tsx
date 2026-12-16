@@ -35,6 +35,7 @@ export function RegistrationForm({ user, onSubmit }: Props) {
   const [branchChoice, setBranchChoice] = useState(BRANCH_OPTIONS[0]);
   const [otherBranch, setOtherBranch] = useState('');
   const [year, setYear] = useState(YEAR_OPTIONS[0]);
+  const [institution, setInstitution] = useState('');
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationInput, string>>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -46,7 +47,7 @@ export function RegistrationForm({ user, onSubmit }: Props) {
     e.preventDefault();
     setSubmitError(null);
 
-    const payload: RegistrationInput = { name, rollNumber, branch, year };
+    const payload: RegistrationInput = { name, rollNumber, branch, year, institution };
     const nextErrors = validateRegistrationInput(payload);
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -60,11 +61,7 @@ export function RegistrationForm({ user, onSubmit }: Props) {
       await onSubmit(payload);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '';
-      if (msg === 'DUPLICATE_ROLL_NUMBER') {
-        setErrors({
-          rollNumber: `Roll number "${rollKey}" is already registered under another account.`,
-        });
-      } else if (msg === 'ALREADY_REGISTERED') {
+      if (msg === 'ALREADY_REGISTERED') {
         setSubmitError('You are already registered. Loading your Digital Event Pass...');
       } else if (msg.toLowerCase().includes('permission')) {
         setSubmitError(
@@ -225,6 +222,25 @@ export function RegistrationForm({ user, onSubmit }: Props) {
             </div>
             {errors.year && (
               <span className="text-xs font-medium text-[#d93025]">{errors.year}</span>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="reg-institution" className="text-[0.86rem] font-semibold">
+              Institution / Organization
+            </label>
+            <input
+              id="reg-institution"
+              type="text"
+              className={`${inputBase} ${errors.institution ? 'border-[#d93025]' : ''}`}
+              placeholder="e.g. Meghnad Saha Institute of Technology (MSIT)"
+              value={institution}
+              onChange={(e) => setInstitution(e.target.value)}
+              maxLength={100}
+              required
+            />
+            {errors.institution && (
+              <span className="text-xs font-medium text-[#d93025]">{errors.institution}</span>
             )}
           </div>
 

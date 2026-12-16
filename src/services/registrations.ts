@@ -35,6 +35,7 @@ function fromDoc(id: string, data: DocumentData): RegistrationRecord {
     rollNumberNormalized: String(data.rollNumberNormalized ?? ''),
     branch: String(data.branch ?? ''),
     year: String(data.year ?? ''),
+    institution: String(data.institution ?? ''),
     email: String(data.email ?? ''),
     passId: String(data.passId ?? ''),
     photoURL: typeof data.photoURL === 'string' ? data.photoURL : null,
@@ -94,14 +95,13 @@ export async function registerStudent(
   const name = input.name.trim();
   const branch = input.branch.trim();
   const year = input.year.trim();
+  const institution = input.institution.trim();
   const passId = generatePassId(passPrefix);
 
   const regRef = doc(db, 'registrations', user.uid);
-  const rollRef = doc(db, 'rollIndex', rollNorm);
 
   await runTransaction(db, async (tx) => {
     if ((await tx.get(regRef)).exists()) throw new Error('ALREADY_REGISTERED');
-    if ((await tx.get(rollRef)).exists()) throw new Error('DUPLICATE_ROLL_NUMBER');
 
     const now = serverTimestamp();
     tx.set(regRef, {
@@ -111,13 +111,13 @@ export async function registerStudent(
       rollNumberNormalized: rollNorm,
       branch,
       year,
+      institution,
       email: user.email!.toLowerCase(),
       passId,
       photoURL: user.photoURL ?? null,
       status: 'Registered',
       createdAt: now,
     });
-    tx.set(rollRef, { uid: user.uid, createdAt: now });
   });
 
   return {
@@ -127,6 +127,7 @@ export async function registerStudent(
     rollNumberNormalized: rollNorm,
     branch,
     year,
+    institution,
     email: user.email.toLowerCase(),
     passId,
     photoURL: user.photoURL ?? null,

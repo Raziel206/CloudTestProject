@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import jsQR from 'jsqr';
 import {
   AlertTriangle,
@@ -279,15 +280,15 @@ export function QrScannerModal({ isOpen, registrations, onClose, onCheckIn }: Pr
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="animate-fade fixed inset-0 z-50 grid place-items-center bg-[#202124]/55 p-4 backdrop-blur-xs print:hidden"
+      className="animate-fade fixed inset-0 z-50 flex items-start justify-center bg-[#202124]/55 px-4 pt-6 pb-6 backdrop-blur-xs sm:pt-10 print:hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="qr-scanner-title"
     >
-      <div className="animate-enter grid max-h-[92vh] w-full max-w-[520px] gap-3.5 overflow-y-auto rounded-[22px] bg-white p-5.5 shadow-2xl">
-        <div className="flex items-start justify-between gap-3">
+      <div className="animate-enter flex max-h-[calc(100dvh-3rem)] w-full max-w-[520px] flex-col overflow-hidden rounded-[22px] bg-white shadow-2xl">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#e8eaed] bg-white px-5.5 pt-5 pb-3.5">
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e8f0fe] text-[#1a73e8]">
               <ScanLine size={20} />
@@ -311,7 +312,8 @@ export function QrScannerModal({ isOpen, registrations, onClose, onCheckIn }: Pr
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2.5">
+        <div className="flex flex-col gap-3.5 overflow-y-auto p-5.5 pt-4">
+        <div className="flex shrink-0 items-center justify-between gap-2.5">
           <label className="inline-flex cursor-pointer items-center gap-2 text-[0.86rem] font-semibold">
             <input
               type="checkbox"
@@ -349,7 +351,7 @@ export function QrScannerModal({ isOpen, registrations, onClose, onCheckIn }: Pr
           </div>
         </div>
 
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#111317]">
+        <div className="relative h-60 w-full shrink-0 overflow-hidden rounded-2xl bg-[#111317] sm:h-64">
           <video ref={videoRef} playsInline muted className="block h-full w-full object-cover" />
           <canvas ref={canvasRef} className="sr-only" />
 
@@ -377,7 +379,7 @@ export function QrScannerModal({ isOpen, registrations, onClose, onCheckIn }: Pr
           )}
         </div>
 
-        <form onSubmit={handleLookup} className="flex gap-2">
+        <form onSubmit={handleLookup} className="flex shrink-0 gap-2">
           <div className="relative flex-1">
             <Search
               size={16}
@@ -400,13 +402,13 @@ export function QrScannerModal({ isOpen, registrations, onClose, onCheckIn }: Pr
         </form>
 
         {uploadError && (
-          <div className="rounded-[14px] border border-[#f6aea9] bg-[#fce8e6] px-4 py-3 text-sm font-medium text-[#a50e0e]">
+          <div className="shrink-0 rounded-[14px] border border-[#f6aea9] bg-[#fce8e6] px-4 py-3 text-sm font-medium text-[#a50e0e]">
             {uploadError}
           </div>
         )}
 
         {scanResult && (
-          <div>
+          <div className="shrink-0">
             {!scanResult.attendee ? (
               <div className="rounded-[14px] border border-[#f6aea9] bg-[#fce8e6] px-4 py-3 text-sm font-medium text-[#a50e0e]">
                 No matching registration found for <code className="font-mono">{scanResult.raw}</code>.
@@ -468,7 +470,9 @@ export function QrScannerModal({ isOpen, registrations, onClose, onCheckIn }: Pr
             )}
           </div>
         )}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

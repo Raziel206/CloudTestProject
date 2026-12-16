@@ -147,6 +147,11 @@ export function DigitalPassCard({ record, onNotify }: Props) {
           <div className="min-w-0">
             <h3 className="font-display text-[1.15rem] font-bold">{record.name}</h3>
             <p className="mt-0.5 break-words text-[0.86rem] text-[#5f6368]">{record.email}</p>
+            {record.institution && (
+              <p className="mt-0.5 break-words text-[0.8rem] font-medium text-[#1a73e8]">
+                {record.institution}
+              </p>
+            )}
           </div>
         </div>
 

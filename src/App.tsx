@@ -412,7 +412,7 @@ export function App() {
 
       <footer className="border-t border-[#e8eaed] bg-white px-4 py-4.5 text-center text-[0.8125rem] text-[#5f6368] print:hidden">
         <span>
-          {eventInfo.clubName} · Powered by Firebase Auth, Cloud Firestore &amp; Hosting
+          &copy; {new Date().getFullYear()} {eventInfo.clubName}. All rights reserved.
         </span>
       </footer>
 
