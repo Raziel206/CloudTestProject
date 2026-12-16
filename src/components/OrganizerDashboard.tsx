@@ -26,6 +26,7 @@ const QrScannerModal = lazy(() =>
 interface Props {
   organizerEmail: string;
   registrations: RegistrationRecord[];
+  maxCapacity?: number;
   isLoading: boolean;
   errorMessage: string | null;
   onApprove: (record: RegistrationRecord) => Promise<void>;
@@ -40,6 +41,7 @@ type StatusFilter = 'ALL' | RegistrationStatus;
 export function OrganizerDashboard({
   organizerEmail,
   registrations,
+  maxCapacity = 0,
   isLoading,
   errorMessage,
   onApprove,
@@ -210,7 +212,11 @@ export function OrganizerDashboard({
           <p className="font-display mt-2 mb-1 text-[1.95rem] leading-none font-extrabold">
             {metrics.total}
           </p>
-          <span className="text-[0.78rem] text-[#5f6368]">Unique student passes issued</span>
+          <span className="text-[0.78rem] text-[#5f6368]">
+            {maxCapacity > 0
+              ? `${metrics.total} / ${maxCapacity} capacity`
+              : 'Unique student passes issued'}
+          </span>
         </article>
 
         <article className="rounded-[20px] border border-[#dadce0] bg-white px-5 py-4.5 shadow-sm">

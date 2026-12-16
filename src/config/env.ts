@@ -1,13 +1,3 @@
-export interface FirebaseEnvConfig {
-  apiKey: string;
-  authDomain: string;
-  projectId: string;
-  storageBucket: string;
-  messagingSenderId: string;
-  appId: string;
-  measurementId: string;
-}
-
 export interface EventInfo {
   name: string;
   clubName: string;
@@ -16,61 +6,63 @@ export interface EventInfo {
   passPrefix: string;
 }
 
-const rawEnv = import.meta.env;
+const env = import.meta.env;
 
-export const firebaseConfig: FirebaseEnvConfig = {
-  apiKey: (rawEnv.VITE_FIREBASE_API_KEY ?? '').trim(),
-  authDomain: (rawEnv.VITE_FIREBASE_AUTH_DOMAIN ?? '').trim(),
-  projectId: (rawEnv.VITE_FIREBASE_PROJECT_ID ?? '').trim(),
-  storageBucket: (rawEnv.VITE_FIREBASE_STORAGE_BUCKET ?? '').trim(),
-  messagingSenderId: (rawEnv.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '').trim(),
-  appId: (rawEnv.VITE_FIREBASE_APP_ID ?? '').trim(),
-  measurementId: (rawEnv.VITE_FIREBASE_MEASUREMENT_ID ?? '').trim(),
+export const firebaseConfig = {
+  apiKey: (env.VITE_FIREBASE_API_KEY ?? '').trim(),
+  authDomain: (env.VITE_FIREBASE_AUTH_DOMAIN ?? '').trim(),
+  projectId: (env.VITE_FIREBASE_PROJECT_ID ?? '').trim(),
+  storageBucket: (env.VITE_FIREBASE_STORAGE_BUCKET ?? '').trim(),
+  messagingSenderId: (env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '').trim(),
+  appId: (env.VITE_FIREBASE_APP_ID ?? '').trim(),
+  measurementId: (env.VITE_FIREBASE_MEASUREMENT_ID ?? '').trim(),
 };
 
-const REQUIRED_FIREBASE_KEYS: Array<{ envKey: string; prop: keyof FirebaseEnvConfig }> = [
-  { envKey: 'VITE_FIREBASE_API_KEY', prop: 'apiKey' },
-  { envKey: 'VITE_FIREBASE_AUTH_DOMAIN', prop: 'authDomain' },
-  { envKey: 'VITE_FIREBASE_PROJECT_ID', prop: 'projectId' },
-  { envKey: 'VITE_FIREBASE_APP_ID', prop: 'appId' },
-];
+export const recaptchaSiteKey = (env.VITE_RECAPTCHA_SITE_KEY ?? '').trim();
 
-export const missingFirebaseKeys: string[] = REQUIRED_FIREBASE_KEYS.filter(
-  ({ prop }) => !firebaseConfig[prop]
-).map(({ envKey }) => envKey);
+const requiredMap = [
+  ['VITE_FIREBASE_API_KEY', firebaseConfig.apiKey],
+  ['VITE_FIREBASE_AUTH_DOMAIN', firebaseConfig.authDomain],
+  ['VITE_FIREBASE_PROJECT_ID', firebaseConfig.projectId],
+  ['VITE_FIREBASE_APP_ID', firebaseConfig.appId],
+] as const;
+
+export const missingFirebaseKeys = requiredMap
+  .filter(([, val]) => !val)
+  .map(([key]) => key);
 
 export const isFirebaseConfigured = missingFirebaseKeys.length === 0;
 
-export function parseOrganizerEmails(raw: string | undefined): string[] {
+export function parseOrganizerEmails(raw?: string): string[] {
   if (!raw) return [];
-  return Array.from(
-    new Set(
+  return [
+    ...new Set(
       raw
         .split(',')
-        .map((email) => email.trim().toLowerCase())
+        .map((e) => e.trim().toLowerCase())
         .filter(Boolean)
-    )
-  );
+    ),
+  ];
 }
 
-export const organizerEmails: string[] = parseOrganizerEmails(rawEnv.VITE_ORGANIZER_EMAILS);
+export const organizerEmails = parseOrganizerEmails(env.VITE_ORGANIZER_EMAILS);
 
 export function isOrganizerEmail(
   email: string | null | undefined,
-  allowlist: string[] = organizerEmails
+  allowlist = organizerEmails
 ): boolean {
-  if (!email) return false;
-  return allowlist.includes(email.trim().toLowerCase());
+  return Boolean(email && allowlist.includes(email.trim().toLowerCase()));
 }
 
 export const eventInfo: EventInfo = {
-  name: (rawEnv.VITE_EVENT_NAME ?? '').trim(),
-  clubName: (rawEnv.VITE_CLUB_NAME ?? '').trim() || 'GDG on Campus MSIT',
-  date: (rawEnv.VITE_EVENT_DATE ?? '').trim() || 'December 19, 2026 · 10:00 AM IST',
-  venue: (rawEnv.VITE_EVENT_VENUE ?? '').trim() || 'Main Auditorium, Campus Tech Block',
-  passPrefix: ((rawEnv.VITE_PASS_PREFIX ?? '').trim() || 'GDGC')
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
-    .slice(0, 6) || 'GDGC',
+  name: (env.VITE_EVENT_NAME ?? '').trim(),
+  clubName: (env.VITE_CLUB_NAME ?? '').trim() || 'GDG on Campus MSIT',
+  date: (env.VITE_EVENT_DATE ?? '').trim() || 'December 19, 2026 · 10:00 AM IST',
+  venue: (env.VITE_EVENT_VENUE ?? '').trim() || 'Main Auditorium, Campus Tech Block',
+  passPrefix:
+    (env.VITE_PASS_PREFIX ?? '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 6) || 'GDGC',
 };
-

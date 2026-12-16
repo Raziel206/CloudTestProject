@@ -54,3 +54,9 @@ export interface ToastMessage {
 }
 
 export type ActiveTab = 'pass' | 'organizer';
+
+export interface RemoteEventConfig {
+  registrationOpen: boolean;
+  announcementBanner: string;
+  maxCapacity: number;
+}

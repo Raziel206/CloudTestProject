@@ -1,6 +1,6 @@
 # Campus Event Registration & Check-In Portal
 
-A single-page **React + TypeScript** web application powered by **Firebase Authentication (Google Sign-In)**, **Cloud Firestore (real-time sync + security rules)**, and **Firebase Hosting** — designed for the **100% free Firebase Spark plan** (no billing account required).
+A single-page **React + TypeScript + Tailwind CSS** web application powered by **Firebase Authentication (Google Sign-In)**, **Cloud Firestore (real-time sync + offline persistence + security rules)**, **Firebase Remote Config**, **Firebase Analytics & Performance Monitoring**, **Firebase App Check**, and **Firebase Hosting** — built for the **100% free Firebase Spark plan**.
 
 ## Features
 
@@ -9,50 +9,31 @@ A single-page **React + TypeScript** web application powered by **Firebase Authe
    - Verified email is locked to each registration to prevent spoofing.
 2. **One-Time Student Registration & Live Digital Event Pass (`Cloud Firestore`)**
    - Atomic Firestore transaction enforces **one registration per Google account** AND **unique Roll Number** (`rollIndex`).
-   - Returning students immediately see their **Digital Event Pass** with scannable **QR code**, Pass ID, and live check-in status (`Registered` → `Checked In` without page refresh).
-   - Includes **Download Pass (PNG)** and **Print / Save PDF**.
-3. **Organizer Check-In Dashboard (Same Page, Access-Controlled)**
-   - Visible **only** to emails listed in `VITE_ORGANIZER_EMAILS` and enforced server-side in `firestore.rules`.
-   - Live KPIs: **Total Registered**, **Checked In**, **Pending Arrival**, **Attendance Rate (%)**, and **Branch Breakdown** filter chips.
-   - Instant search (`/` shortcut) by **Name**, **Roll Number**, **Pass ID**, or **Email**, plus **Status** filters.
-   - **Built-in Camera QR Scanner** (with auto-check-in toggle, duplicate check-in alert, and manual Pass ID / Roll lookup).
-   - One-click **Mark Checked In**, **Undo Check-In**, and **Export CSV**.
+   - **Firestore Offline Persistence (`persistentLocalCache`)** caches passes locally in IndexedDB so passes remain viewable even in poor venue network conditions.
+   - Returning students see their **Digital Event Pass** with scannable **QR code**, live status (`Registered` → `Approved` → `Checked In`), **Download Pass (PNG)**, and **Print / Save PDF**.
+3. **Organizer Approval & QR Check-In Dashboard**
+   - Restricted to emails in `VITE_ORGANIZER_EMAILS` (enforced both in UI and `firestore.rules`).
+   - Live KPIs, branch filter chips, search (`/` shortcut), status filters, **Approve** / **Undo**, **Undo Check-In**, and **Export CSV**.
+   - **QR Scanner Modal**: Camera QR scanning (`jsqr`), **Upload QR** from image/screenshot, manual Pass ID/Roll lookup, and **Auto check-in on scan**.
+4. **Live Cloud Ops & Security (`Remote Config`, `Analytics`, `Performance`, `App Check`)**
+   - **Remote Config** parameters (optional in Firebase Console):
+     - `registration_open` (Boolean, default `true`): pause/open new registrations live without redeploying.
+     - `announcement_banner` (String, default `""`): show a live dismissible announcement bar across the portal.
+     - `max_capacity` (Number, default `0`): display seat capacity (`total / maxCapacity`) on the Organizer Dashboard.
+   - **Analytics & Performance Monitoring**: automatically initializes when `VITE_FIREBASE_MEASUREMENT_ID` is set and logs `login`, `registration_submitted`, `pass_downloaded`, `organizer_approved`, and `qr_checked_in`.
+   - **App Check (`reCAPTCHA v3`)**: automatically activates when `VITE_RECAPTCHA_SITE_KEY` is set in `.env`.
 
 ---
 
-## Setup & Free-Plan Deployment
+## Setup & Deployment
 
-### 1. Create a Firebase Project (Spark Free Plan)
-1. Go to [Firebase Console](https://console.firebase.google.com/) and create a project (keep it on the **Spark free plan** — no billing needed).
-2. Enable **Authentication → Sign-in method → Google**.
-3. Enable **Firestore Database → Create database** (start in production mode).
-4. Go to **Project Settings → Your apps → Web (`</>`)** and copy your Web App config.
-
-### 2. Fill `.env`
-Open `.env` in the project root and paste your values:
-```env
-VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=...
-VITE_FIREBASE_PROJECT_ID=...
-VITE_FIREBASE_STORAGE_BUCKET=...
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
-
-VITE_ORGANIZER_EMAILS=your.email@gmail.com,coorganizer@gmail.com
-```
-*(Optional: customize `VITE_EVENT_NAME`, `VITE_CLUB_NAME`, `VITE_EVENT_DATE`, `VITE_EVENT_VENUE`, and `VITE_PASS_PREFIX`.)*
-
-### 3. Run Locally
-```bash
-npm run dev
-```
-*(Automatically syncs `.env` → `firestore.rules` & `.firebaserc` via `scripts/sync-firebase-config.mjs`.)*
-
-### 4. Deploy to Firebase Hosting & Firestore Rules
-Using the locally installed `firebase-tools`:
-```bash
-npx firebase login
-npm run deploy
-```
-This syncs your organizer emails into `firestore.rules`, builds `dist/`, and deploys **both** Firestore Security Rules and Firebase Hosting in one command.
-
+1. Fill in `.env` with your Firebase Web App config (`VITE_FIREBASE_*`), `VITE_ORGANIZER_EMAILS`, and optional `VITE_RECAPTCHA_SITE_KEY`.
+2. Run locally:
+   ```bash
+   npm run dev
+   ```
+3. Deploy Firestore rules & Hosting:
+   ```bash
+   npx firebase login
+   npm run deploy
+   ```

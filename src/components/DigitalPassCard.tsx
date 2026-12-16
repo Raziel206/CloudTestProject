@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { eventInfo } from '../config/env';
+import { trackEvent } from '../lib/firebase';
 import type { RegistrationRecord } from '../types';
 import { downloadDigitalPassPng } from '../utils/downloadPass';
 import { encodeQrPayload, formatDateTime, getInitials } from '../utils/pass';
@@ -63,6 +64,7 @@ export function DigitalPassCard({ record, onNotify }: Props) {
     setDownloading(true);
     try {
       await downloadDigitalPassPng(record, eventInfo);
+      trackEvent('pass_downloaded', { format: 'png' });
       onNotify('success', 'Digital Event Pass downloaded as PNG.');
     } catch (err) {
       onNotify('error', err instanceof Error ? err.message : 'Failed to generate pass PNG.');
